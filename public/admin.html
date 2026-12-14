@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>SATFORGE — Admin</title>
+  <link rel="icon" href="/brand/satforge-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body class="admin">
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="/"><img src="/logo.svg" alt="" width="30" height="30"><span>SATFORGE</span></a>
+      <div class="nav-side">
+        <span class="chip">Admin</span>
+        <button class="btn btn-outline" id="lockBtn" type="button" hidden>Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel pad login" id="login">
+      <h2>Admin</h2>
+      <p class="muted">Enter the admin key. It is the <code>ADMIN_KEY</code> line in the <code>.env</code> file next to <code>server.js</code>.</p>
+      <form id="loginForm" class="row">
+        <input class="input" id="keyInput" type="password" placeholder="Admin key" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Unlock</button>
+      </form>
+      <p class="form-msg" id="loginMsg" role="status"></p>
+    </section>
+
+    <div id="panel" hidden>
+      <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+      <section class="stats">
+        <div class="stat"><span class="label">Forge wallet</span><span class="value" id="oWallet">—</span><span class="sub" id="oWalletSub"></span></div>
+        <div class="stat"><span class="label">Owed to miners</span><span class="value" id="oOwed">0</span><span class="sub">split, not yet sent</span></div>
+        <div class="stat"><span class="label">Fees split so far</span><span class="value" id="oDist">0</span><span class="sub" id="oDistSub"></span></div>
+        <div class="stat"><span class="label">Mining now</span><span class="value" id="oLive">0</span><span class="sub" id="oLiveSub"></span></div>
+      </section>
+
+      <section class="panel pad autopay" id="autoBox">
+        <div class="panel-head">
+          <div>
+            <h3>Automatic payouts <span class="badge" id="autoBadge">Off</span></h3>
+            <p class="muted" id="autoNote"></p>
+          </div>
+        </div>
+        <div class="help" id="autoHelp" hidden>
+          <p>To have payouts send themselves, the server needs the private key of the forge wallet:</p>
+          <ol>
+            <li>Open the <code>.env</code> file next to <code>server.js</code>.</li>
+            <li>Add a line <code>PAYOUT_KEY=</code> followed by the wallet's private key (WIF starting with K or L, or 64 hex characters).</li>
+            <li>Restart the server. It arms itself only if the key controls the forge wallet address.</li>
+          </ol>
+          <p>Keep that wallet for fees only. Anyone who gets into the server can spend what is in it.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head tight"><h3>Fee drops</h3><span class="chip">coins arriving in the forge wallet</span></header>
+        <div class="scroll"><table class="table plain">
+          <thead><tr><th>Seen</th><th class="r">Amount</th><th>Status</th><th>Transaction</th><th></th></tr></thead>
+          <tbody id="deposits"></tbody>
+        </table></div>
+        <p class="empty" id="depositsEmpty">Nothing has arrived yet.</p>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head tight"><h3>Payouts</h3><span class="chip" id="eligibleHint"></span></header>
+        <div class="manual" id="manualBox">
+          <p class="muted">Auto-pay is off, so payouts are sent by hand: build a batch, download the list, send it from your own wallet as one pay-to-many transaction, then paste the txid.</p>
+          <form id="batchForm" class="row">
+            <input class="input" id="batchMin" type="number" min="600" step="1" placeholder="Minimum sats">
+            <button class="btn btn-primary" type="submit">Build batch</button>
+          </form>
+        </div>
+        <div class="scroll"><table class="table plain">
+          <thead><tr><th>#</th><th>Kind</th><th>Status</th><th class="r">Miners</th><th class="r">Sent</th><th class="r">Network fee</th><th>Created</th><th></th></tr></thead>
+          <tbody id="batches"></tbody>
+        </table></div>
+        <p class="empty" id="batchesEmpty">No payouts yet.</p>
+      </section>
+
+      <section class="panel pad">
+        <h3>Settings</h3>
+        <form id="settingsForm" class="settings">
+          <label class="wide">Forge wallet (the BTC address that receives the creator fees)
+            <input class="input" name="poolAddress" type="text" placeholder="bc1…" spellcheck="false"></label>
+          <label>Ticker
+            <input class="input" name="ticker" type="text" maxlength="12" placeholder="FORGE"></label>
+          <label>Coin contract address (Solana)
+            <input class="input" name="coinCa" type="text" spellcheck="false"></label>
+          <label>Coin page link (Etchy / pump.fun)
+            <input class="input" name="coinUrl" type="url" placeholder="https://…"></label>
+          <label>X link
+            <input class="input" name="xUrl" type="url" placeholder="https://x.com/…"></label>
+          <label>Telegram link
+            <input class="input" name="tgUrl" type="url" placeholder="https://t.me/…"></label>
+          <label>Minimum payout (sats)
+            <input class="input" name="minPayoutSats" type="number" min="600" step="1"></label>
+          <label>Check the wallet every (seconds)
+            <input class="input" name="pollSec" type="number" min="5" step="1"></label>
+          <label>Work half-life (minutes)
+            <input class="input" name="halfLifeMin" type="number" min="5" step="1"></label>
+          <label>Hold deposits larger than (sats)
+            <input class="input" name="maxDropSats" type="number" min="1000" step="1"></label>
+          <label>Pause between automatic payouts (seconds)
+            <input class="input" name="payoutGapSec" type="number" min="10" step="1"></label>
+          <label>Highest network fee to pay (sat/vB)
+            <input class="input" name="maxFeeRate" type="number" min="1" step="1"></label>
+          <label>Hashrate cap per address (H/s)
+            <input class="input" name="maxHashrate" type="number" min="100000" step="1"></label>
+          <label>Max addresses per IP
+            <input class="input" name="maxAddrPerIp" type="number" min="1" step="1"></label>
+          <label class="check wide"><input name="autopay" type="checkbox"> Send payouts automatically when a payout key is set</label>
+          <div class="wide actions">
+            <button class="btn btn-primary" type="submit">Save settings</button>
+            <button class="btn btn-outline" type="button" id="checkWallet">Check the wallet now</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head tight"><h3>Miners</h3><span class="chip" id="minersTag"></span></header>
+        <div class="scroll"><table class="table plain">
+          <thead><tr><th>Address</th><th class="r">Hashrate</th><th class="r">Cut</th><th class="r">Unpaid</th><th class="r">Sending</th><th class="r">Paid</th><th>Last seen</th><th></th></tr></thead>
+          <tbody id="miners"></tbody>
+        </table></div>
+        <p class="empty" id="minersEmpty">Nobody has mined yet.</p>
+      </section>
+    </div>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

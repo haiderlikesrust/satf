@@ -1,0 +1,17 @@
+{
+  "name": "satforge",
+  "version": "1.0.0",
+  "description": "SATFORGE - browser proof-of-work that splits a coin's BTC creator fees among miners",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/selftest.js && node test/handover.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@scure/btc-signer": "^2.5.0"
+  }
+}

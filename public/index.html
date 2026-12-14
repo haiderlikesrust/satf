@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SATFORGE — Burn CPU. Forge sats.</title>
+  <meta name="description" content="Mine in your browser and get paid in real Bitcoin. Every fee drop from the coin is split between forgers and sent on-chain.">
+  <meta property="og:title" content="SATFORGE — Burn CPU. Forge sats.">
+  <meta property="og:description" content="Mine in your browser. Get paid in real Bitcoin from the coin's creator fees.">
+  <meta property="og:image" content="https://satforge.lol/brand/satforge-icon-1024.png">
+  <meta property="og:url" content="https://satforge.lol/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://satforge.lol/">
+  <meta name="theme-color" content="#09090a">
+  <link rel="icon" href="/brand/satforge-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+  <canvas class="hero-dots" id="heroDots" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <a class="brand" href="/" aria-label="SATFORGE home">
+          <img src="/logo.svg" alt="" width="28" height="28">
+          <span>SATFORGE</span>
+        </a>
+        <a class="built" href="https://etchy.fun/" target="_blank" rel="noopener" aria-label="Built on Etchy">
+          <span class="built-label"><span class="built-long">Built </span>on</span>
+          <img src="/brand/etchy.png" alt="" width="18" height="18">
+          <b>Etchy</b>
+        </a>
+      </div>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#rig">Mine</a>
+        <a href="#proof">Proof</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-side">
+        <a class="btn btn-outline" id="buyBtn" href="#" target="_blank" rel="noopener" hidden>Buy <span class="buy-ticker" data-ticker>$FORGE</span></a>
+        <a class="btn btn-primary" id="navCta" href="#rig"><i hidden></i><span><span id="navCtaText">Start</span><span class="cta-more" id="navCtaMore"> forging</span></span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================== hero -->
+    <section class="hero">
+      <h1>Burn CPU.<br><span class="grad">Forge sats.</span></h1>
+      <p class="lede">
+        Every <b data-ticker>$FORGE</b> trade pays a fee in real Bitcoin. Each fee drop is split between
+        whoever is mining and sent straight to their wallet.
+      </p>
+
+      <form class="start" id="startForm" autocomplete="off" novalidate>
+        <label class="sr-only" for="addr">Your Bitcoin address</label>
+        <input id="addr" name="addr" type="text" spellcheck="false" autocapitalize="off"
+               placeholder="Your Bitcoin address (bc1…)" maxlength="74">
+        <button class="btn btn-primary" id="startBtn" type="submit">Start forging</button>
+      </form>
+      <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+
+      <ul class="ticks">
+        <li>No sign-up</li>
+        <li>No wallet connect</li>
+        <li>Public address only, never a key</li>
+      </ul>
+    </section>
+
+    <section class="stats" aria-label="Live stats">
+      <div class="stat">
+        <span class="label">Paid to forgers</span>
+        <span class="value"><span id="sPaid">0.00000000</span><small>BTC</small></span>
+        <span class="sub" id="sPaidUsd">&nbsp;</span>
+      </div>
+      <div class="stat">
+        <span class="label">Network hashrate</span>
+        <span class="value" id="sNet">0<small>H/s</small></span>
+        <span class="sub"><span id="sActive">0</span> forging now</span>
+      </div>
+      <div class="stat">
+        <span class="label">Fees forged</span>
+        <span class="value"><span id="sDist">0.00000000</span><small>BTC</small></span>
+        <span class="sub" id="sIncoming">&nbsp;</span>
+      </div>
+      <div class="stat">
+        <span class="label">Last fee drop</span>
+        <span class="value" id="sLast">—</span>
+        <span class="sub" id="sLastSub">waiting for the first one</span>
+      </div>
+    </section>
+
+    <!-- ===================================================== rig -->
+    <section class="panel rig" id="rig" data-state="idle">
+      <header class="panel-head">
+        <div>
+          <h2>Your rig</h2>
+          <p class="muted mono" id="rigAddr">Enter a Bitcoin address above to fire it up.</p>
+        </div>
+        <span class="status"><i></i><span id="rigStatus">Idle</span></span>
+      </header>
+
+      <div class="rig-body">
+        <div class="rig-main">
+          <span class="label">Your hashrate</span>
+          <div class="hashrate"><span id="myHash">0</span><small id="myHashUnit">H/s</small></div>
+          <div class="meter" aria-hidden="true"><i id="heatBar"></i></div>
+
+          <div class="threads">
+            <span class="label">Threads</span>
+            <div class="stepper">
+              <button type="button" id="thMinus" aria-label="Fewer threads">−</button>
+              <output id="thCount">1</output>
+              <button type="button" id="thPlus" aria-label="More threads">+</button>
+            </div>
+            <span class="muted small" id="thHint"></span>
+          </div>
+
+          <button class="btn btn-primary block" id="toggleBtn" type="button" disabled>Start forging</button>
+        </div>
+
+        <div class="tiles">
+          <div class="tile accent">
+            <span class="label">Your cut of the next drop</span>
+            <span class="value" id="myPct">0%</span>
+          </div>
+          <div class="tile">
+            <span class="label">Unpaid balance</span>
+            <span class="value"><span id="myBal">0</span><small>sats</small></span>
+            <div class="meter thin" aria-hidden="true"><i id="payBar"></i></div>
+            <span class="sub" id="payHint">&nbsp;</span>
+          </div>
+          <div class="tile">
+            <span class="label">Paid to your wallet</span>
+            <span class="value"><span id="myPaid">0</span><small>sats</small></span>
+          </div>
+          <div class="tile">
+            <span class="label">Shares accepted</span>
+            <span class="value" id="myShares">0</span>
+          </div>
+          <div class="tile">
+            <span class="label">Share difficulty</span>
+            <span class="value" id="myDiff">—</span>
+          </div>
+          <div class="tile">
+            <span class="label">Session</span>
+            <span class="value" id="myTime">0:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-wrap">
+        <div class="log-head"><span>forge.log</span><span id="logMeta">idle</span></div>
+        <div class="log" id="log" role="log" aria-live="off"></div>
+      </div>
+
+      <div class="my-payouts" id="myPayoutsWrap" hidden>
+        <h3>Your payouts</h3>
+        <ul class="feed" id="myPayouts"></ul>
+      </div>
+    </section>
+
+    <!-- ===================================================== proof -->
+    <section id="proof">
+      <div class="section-head">
+        <h2>Proof, on-chain</h2>
+        <p class="muted">Every fee that comes in and every payout that goes out is a Bitcoin transaction anyone can check.
+          <a id="poolLink" class="link" href="#" target="_blank" rel="noopener" hidden>View the Forge wallet ↗</a></p>
+      </div>
+      <div class="proof-grid">
+        <div class="panel">
+          <header class="panel-head tight"><h3>Fee drops in</h3><span class="chip">from <span data-ticker>$FORGE</span> trades</span></header>
+          <ul class="feed" id="drops"></ul>
+          <p class="empty" id="dropsEmpty">No fee drops yet. They show up here the moment they hit the wallet.</p>
+        </div>
+        <div class="panel">
+          <header class="panel-head tight"><h3>Payouts out</h3><span class="chip">to forgers</span></header>
+          <ul class="feed" id="payouts"></ul>
+          <p class="empty" id="payoutsEmpty">No payouts yet. The first one lands after the first fee drop.</p>
+        </div>
+        <div class="panel span">
+          <header class="panel-head tight"><h3>Top forgers</h3><span class="chip">by recent work</span></header>
+          <table class="table" aria-label="Top forgers by recent work">
+            <thead><tr><th>#</th><th>Address</th><th class="r">Hashrate</th><th class="r">Cut of next drop</th></tr></thead>
+            <tbody id="leaders"></tbody>
+          </table>
+          <p class="empty" id="leadersEmpty">Nobody is forging yet. Be the first.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== how -->
+    <section id="how">
+      <div class="section-head">
+        <h2>How it works</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="n">1</span>
+          <h3>Trades feed the forge</h3>
+          <p><span data-ticker>$FORGE</span> was launched with its creator fees routed to Bitcoin. Every buy and sell sends a slice, in BTC, to the Forge wallet.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <h3>Your browser does the work</h3>
+          <p>Hit start and your device grinds double SHA-256 proof-of-work. Recent work counts most: it loses half its weight every <span id="halfLife">hour</span>.</p>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <h3>Every drop is split on the spot</h3>
+          <p>No rounds. The moment a fee drop confirms on Bitcoin it is split by work. Did 10% of the recent work? You get 10% of the drop.</p>
+        </li>
+        <li>
+          <span class="n">4</span>
+          <h3>BTC lands in your wallet</h3>
+          <p>Balances over <b><span id="minPay">1,000</span> sats</b> are sent on-chain<span id="autoWord"></span>, minus your share of the network fee. The txid is posted here.</p>
+        </li>
+      </ol>
+      <p class="note">
+        <b>Straight talk.</b> This is not Bitcoin block mining. A browser cannot compete with ASICs. The proof-of-work
+        here measures who did the work; the BTC comes from <span data-ticker>$FORGE</span> trading fees. Quiet market,
+        small drops. Rewards can be tiny or zero.
+      </p>
+    </section>
+
+    <!-- ===================================================== faq -->
+    <section id="faq" class="faq">
+      <div class="section-head center"><h2>Questions</h2></div>
+      <details><summary>Where does the Bitcoin come from?</summary>
+        <p>From <span data-ticker>$FORGE</span> creator fees. The coin was launched with its fees routed to a Bitcoin address, so trading fills the Forge wallet with BTC. That BTC is what forgers split.</p></details>
+      <details><summary>Do I need to connect a wallet or sign up?</summary>
+        <p>No. You paste a public Bitcoin address, the same one you would give anyone to receive BTC. SATFORGE never asks for a seed phrase, a private key or a deposit. If a lookalike site does, close it.</p></details>
+      <details><summary>When do I get paid?</summary>
+        <p>Your cut is added to your balance as soon as a fee drop has one Bitcoin confirmation, usually about ten minutes after it appears. Once your balance passes the minimum it is sent to your address and the transaction shows up under your rig.</p></details>
+      <details><summary>How much will I earn?</summary>
+        <p>Your cut of each drop is your share of recent work across all forgers. It moves as people join and leave, and drops depend on trading volume, so it can be very small.</p></details>
+      <details><summary>What does it cost me?</summary>
+        <p>Nothing up front. Mining uses your CPU, so it uses electricity and battery and your fans may spin up. Lower the thread count if your device runs hot. A small share of the Bitcoin network fee comes out of each payout.</p></details>
+      <details><summary>Can I close the tab?</summary>
+        <p>Mining stops when the tab closes. Work you already did keeps earning from new drops for a while as it fades, and your unpaid balance stays yours. Come back with the same address any time.</p></details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-top">
+      <a class="brand" href="/"><img src="/logo.svg" alt="" width="26" height="26"><span>SATFORGE</span></a>
+      <div class="foot-links">
+        <a class="built" href="https://etchy.fun/" target="_blank" rel="noopener">Built on <img src="/brand/etchy.png" alt="" width="16" height="16"> <b>Etchy</b></a>
+        <a id="xLink" href="#" target="_blank" rel="noopener" hidden>X</a>
+        <a id="tgLink" href="#" target="_blank" rel="noopener" hidden>Telegram</a>
+        <a id="coinLink" href="#" target="_blank" rel="noopener" hidden>Coin page</a>
+      </div>
+    </div>
+    <div class="ca" id="caWrap" hidden>
+      <span class="label"><span data-ticker>$FORGE</span> contract</span>
+      <code id="caText"></code>
+      <button type="button" class="btn btn-outline small" id="caCopy">Copy</button>
+    </div>
+    <p class="fine">
+      <span data-ticker>$FORGE</span> is a memecoin with no promise of profit and no intrinsic value. Rewards depend entirely on
+      trading fees and can be zero. Nothing here is financial advice. Mining uses your device's CPU and power.
+    </p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+  <script src="/hero-bg.js" defer></script>
+</body>
+</html>

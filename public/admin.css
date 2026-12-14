@@ -1,0 +1,43 @@
+.admin main { padding: 32px 0 96px; }
+.admin #panel { display: grid; gap: 16px; }
+.admin .push { margin-left: auto; }
+.admin h3 { display: flex; align-items: center; gap: 10px; }
+.pad { padding: 24px; }
+.pad > h3 { margin-bottom: 4px; }
+.admin code { font: 500 0.9em var(--mono); color: var(--accent-2); }
+.login { max-width: 520px; margin: 10vh auto 0; display: grid; gap: 10px; }
+.row { display: flex; gap: 8px; margin-top: 8px; }
+.input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 16px; background: var(--bg); border: 1px solid var(--line-2);
+  border-radius: 12px; font: 500 14px var(--mono); outline: 0; transition: border-color .15s, box-shadow .15s;
+}
+.input::placeholder { color: var(--dim); font-family: var(--sans); }
+.input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 4px var(--accent-soft); }
+.autopay .panel-head p { margin-top: 6px; font-size: 14.5px; }
+.autopay[data-armed="1"] { border-color: rgba(95, 211, 141, 0.28); }
+.help { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); display: grid; gap: 10px; }
+.help ol { list-style: decimal; padding-left: 20px; display: grid; gap: 4px; }
+.manual { padding: 0 24px 20px; display: grid; gap: 4px; font-size: 14.5px; }
+.manual .row { max-width: 420px; }
+.scroll { overflow-x: auto; }
+.table.plain td, .table.plain th { white-space: nowrap; }
+.table.plain td:first-child { width: auto; color: var(--text); }
+.table.plain td:nth-child(2) { font-family: inherit; font-size: inherit; }
+.table.plain td.addr { font: 500 13px var(--mono); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.actions .input { height: 32px; width: 230px; flex: none; font-size: 12.5px; border-radius: 999px; }
+.settings { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.settings label { display: grid; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+.settings .wide { grid-column: 1 / -1; }
+.settings .check { display: flex; align-items: center; gap: 10px; font-size: 14.5px; color: var(--text); cursor: pointer; }
+.settings .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(680px, calc(100% - 32px)); z-index: 30;
+  padding: 14px 18px; border-radius: 14px; font-size: 14.5px; box-shadow: 0 20px 60px -20px #000;
+  border: 1px solid rgba(95, 211, 141, 0.35); background: #0f1a14; color: var(--good);
+}
+.toast.err { border-color: rgba(255, 107, 94, 0.4); background: #1d100e; color: var(--bad); }
+@media (max-width: 820px) {
+  .settings { grid-template-columns: 1fr; }
+  .row { flex-direction: column; }
+}
