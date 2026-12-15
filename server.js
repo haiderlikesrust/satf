@@ -1221,8 +1221,12 @@ async function shutdown() {
   coord.draining = true;
   clearTimeout(timer);
   clearTimeout(coord.timer);
+  // The proxy parks keep-alive connections here and would reuse one after the hand-over (a 503). Close them
+  // now: it reconnects, and the platform already routes new connections to the new server.
+  server.closeIdleConnections();
   if (coord.active) {
-    await sleep(300); // answers sent from now on carry "Connection: close"
+    await sleep(500); // answers sent from now on carry "Connection: close"
+    server.closeIdleConnections();
     for (let i = 0; ticking && i < 100; i++) await sleep(50);
     try {
       tx(() => {
