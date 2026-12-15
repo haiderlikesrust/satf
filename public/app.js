@@ -157,7 +157,8 @@
     const buy = $('buyBtn');
     buy.hidden = !s.coinUrl;
     if (s.coinUrl) buy.href = s.coinUrl;
-    setLink('xLink', s.xUrl);
+    // the X account is fixed in the page; an address saved in the admin panel replaces it
+    if (s.xUrl) $('xLink').href = $('navX').href = s.xUrl;
     setLink('tgLink', s.tgUrl);
     setLink('coinLink', s.coinUrl);
     setLink('poolLink', s.poolAddress ? `https://mempool.space/address/${s.poolAddress}` : '');
